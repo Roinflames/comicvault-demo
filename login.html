@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComicVault — Ingresar</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <!-- Logo -->
+      <div class="auth-logo">
+        <a href="home.html" class="logo" style="font-size:1.5rem; display:inline-block; margin-bottom:0.25rem;">🔞 ComicVault</a>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:0.25rem;" id="authSubtitle">Bienvenido de vuelta</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Ingresar</div>
+        <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Registrarse</div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="doLogin(event)" style="display:block;">
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input class="form-input" type="email" id="loginEmail" placeholder="tu@correo.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <input class="form-input" type="password" id="loginPass" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin:-0.5rem 0 1rem;">
+          <a href="#" style="font-size:0.78rem; color:var(--purple-light);">¿Olvidaste tu contraseña?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-full">Ingresar</button>
+        <div class="divider"></div>
+        <p style="text-align:center; font-size:0.8rem; color:var(--muted);">
+          ¿No tienes cuenta? <a href="#" onclick="switchTab('register')" style="color:var(--purple-light);">Regístrate gratis</a>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="doRegister(event)" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Nombre de usuario</label>
+          <input class="form-input" type="text" id="regUsername" placeholder="miusuario" required autocomplete="username" minlength="3">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input class="form-input" type="email" id="regEmail" placeholder="tu@correo.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <input class="form-input" type="password" id="regPass" placeholder="Mínimo 8 caracteres" required autocomplete="new-password" minlength="8">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirmar contraseña</label>
+          <input class="form-input" type="password" id="regPass2" placeholder="Repite la contraseña" required autocomplete="new-password">
+        </div>
+
+        <div class="tc-check" style="margin-bottom:1.25rem;">
+          <input type="checkbox" id="regTC" required>
+          <label for="regTC" style="font-size:0.78rem;">
+            Confirmo que tengo 18 años o más y acepto los
+            <a href="index.html" style="color:var(--purple-light); text-decoration:underline;">Términos y Condiciones</a>.
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-purple btn-lg w-full">Crear cuenta</button>
+        <div class="divider"></div>
+        <p style="text-align:center; font-size:0.8rem; color:var(--muted);">
+          ¿Ya tienes cuenta? <a href="#" onclick="switchTab('login')" style="color:var(--purple-light);">Ingresar</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    checkAgeGate();
+
+    // Already logged in → go home
+    if (isLoggedIn()) window.location.replace('home.html');
+
+    // Check if we came from register link
+    if (getParam('tab') === 'register') switchTab('register');
+
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('authSubtitle').textContent = isLogin ? 'Bienvenido de vuelta' : 'Crea tu cuenta gratis';
+    }
+
+    function doLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      // Demo: accept any credentials
+      const user = { username: email.split('@')[0], email };
+      localStorage.setItem('cv_user', JSON.stringify(user));
+      showToast('¡Bienvenido de vuelta! Redirigiendo…', 'success');
+      setTimeout(() => window.location.replace('home.html'), 1000);
+    }
+
+    function doRegister(e) {
+      e.preventDefault();
+      const pass  = document.getElementById('regPass').value;
+      const pass2 = document.getElementById('regPass2').value;
+      if (pass !== pass2) { showToast('Las contraseñas no coinciden', 'error'); return; }
+      const user = {
+        username: document.getElementById('regUsername').value.trim(),
+        email: document.getElementById('regEmail').value.trim()
+      };
+      localStorage.setItem('cv_user', JSON.stringify(user));
+      showToast('¡Cuenta creada! Bienvenido a ComicVault 🎉', 'success');
+      setTimeout(() => window.location.replace('home.html'), 1200);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComicVault — Inicio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="container" style="padding-top:1.5rem; padding-bottom:4rem;">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-text">
+        <span class="hero-badge">🔥 Más leído esta semana</span>
+        <h2>Lazos Prohibidos</h2>
+        <p>Una historia de amor imposible entre dos hombres que el destino se empeña en separar. 80 capítulos de drama puro.</p>
+        <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+          <a href="reader.html?id=7" class="btn btn-primary">Leer ahora</a>
+          <span class="pill-tag">BL</span>
+          <span class="stars">★★★★★&nbsp;4.9</span>
+        </div>
+      </div>
+      <img class="hero-cover" src="https://picsum.photos/seed/c07/300/420" alt="Lazos Prohibidos">
+    </div>
+
+    <!-- Category pills -->
+    <div class="categories" id="catPills"></div>
+
+    <!-- Featured Grid -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">🔥</span> Más Populares</h2>
+        <a href="#" class="see-all">Ver todos →</a>
+      </div>
+      <div class="comics-grid" id="popularGrid"></div>
+    </section>
+
+    <!-- New uploads -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">✨</span> Nuevas Subidas</h2>
+        <a href="#" class="see-all">Ver todos →</a>
+      </div>
+      <div class="comics-grid" id="newGrid"></div>
+    </section>
+
+    <!-- BL section -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">💙</span> Boys Love</h2>
+        <a href="home.html?cat=BL" class="see-all">Ver todos →</a>
+      </div>
+      <div class="comics-grid" id="blGrid"></div>
+    </section>
+
+    <!-- GL section -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">💜</span> Girls Love</h2>
+        <a href="home.html?cat=GL" class="see-all">Ver todos →</a>
+      </div>
+      <div class="comics-grid" id="glGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer style="border-top:1px solid var(--border); padding:2rem 0; text-align:center; color:var(--muted); font-size:0.78rem;">
+    <div class="container">
+      <p style="margin-bottom:0.5rem;">
+        <strong style="color:var(--text)">🔞 ComicVault</strong> &nbsp;·&nbsp;
+        <a href="#" style="color:var(--muted)">Términos</a> &nbsp;·&nbsp;
+        <a href="#" style="color:var(--muted)">Privacidad</a> &nbsp;·&nbsp;
+        <a href="#" style="color:var(--muted)">DMCA</a> &nbsp;·&nbsp;
+        <a href="#" style="color:var(--muted)">Soporte</a>
+      </p>
+      <p>Sitio exclusivo para mayores de 18 años. Todo el contenido es ficción.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    checkAgeGate();
+    renderNavbar('home');
+
+    const catParam = getParam('cat');
+    const searchParam = getParam('q');
+
+    // Category pills
+    const pillsEl = document.getElementById('catPills');
+    CATEGORIES.forEach(cat => {
+      const active = (cat === 'Todos' && !catParam) || cat === catParam ? ' active' : '';
+      const url = cat === 'Todos' ? 'home.html' : `home.html?cat=${encodeURIComponent(cat)}`;
+      pillsEl.innerHTML += `<a href="${url}" class="cat-pill${active}">${cat}</a>`;
+    });
+
+    // Filter comics
+    let filtered = [...MOCK_COMICS];
+    if (catParam) filtered = filtered.filter(c => c.category === catParam);
+    if (searchParam) {
+      const q = searchParam.toLowerCase();
+      filtered = filtered.filter(c => c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q));
+    }
+
+    if (searchParam || catParam) {
+      // Show flat search/filter results
+      document.querySelector('.hero').style.display = 'none';
+      document.getElementById('popularGrid').closest('.section').innerHTML = `
+        <div class="section-header">
+          <h2 class="section-title">
+            ${searchParam ? `🔍 Resultados para "${searchParam}"` : `📂 ${catParam}`}
+          </h2>
+          <span class="text-muted text-sm">${filtered.length} cómics</span>
+        </div>
+        <div class="comics-grid">${filtered.map(comicCard).join('')}</div>`;
+      document.getElementById('newGrid').closest('.section').remove();
+      document.getElementById('blGrid').closest('.section').remove();
+      document.getElementById('glGrid').closest('.section').remove();
+      document.getElementById('catPills').style.marginTop = '1.5rem';
+    } else {
+      // Normal home — sort and split
+      const byViews = [...MOCK_COMICS].sort((a, b) => b.views - a.views);
+      const byDate  = [...MOCK_COMICS].sort((a, b) => new Date(b.updated) - new Date(a.updated));
+      const bl = MOCK_COMICS.filter(c => c.category === 'BL');
+      const gl = MOCK_COMICS.filter(c => c.category === 'GL');
+
+      document.getElementById('popularGrid').innerHTML = byViews.slice(0,6).map(comicCard).join('');
+      document.getElementById('newGrid').innerHTML    = byDate.slice(0,4).map(comicCard).join('');
+      document.getElementById('blGrid').innerHTML     = bl.slice(0,4).map(comicCard).join('');
+      document.getElementById('glGrid').innerHTML     = gl.slice(0,4).map(comicCard).join('');
+    }
+  </script>
+</body>
+</html>

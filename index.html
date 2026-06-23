@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComicVault — Verificación de Edad</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .age-gate-page { flex-direction: column; }
+    .bg-glow {
+      position: fixed; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(255,32,85,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 20%, rgba(124,58,237,0.1) 0%, transparent 60%);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="age-gate-page">
+    <div class="age-gate-card">
+      <div class="age-warning-icon">🔞</div>
+      <h1>Contenido para Adultos</h1>
+      <p class="subtitle">Debes confirmar tu edad para ingresar a <strong>ComicVault</strong></p>
+
+      <div class="warning-box">
+        <strong style="color:var(--accent)">⚠️ Advertencia</strong><br>
+        Este sitio contiene <strong>material gráfico y textual de carácter adulto (+18)</strong>, incluyendo temáticas de romance explícito, contenido LGBTQ+, y otras orientaciones adultas. El acceso está prohibido para menores de edad.
+      </div>
+
+      <div class="tc-check">
+        <input type="checkbox" id="ageCheck" onchange="toggleBtn()">
+        <label for="ageCheck">
+          Confirmo que tengo <strong>18 años o más</strong>, que el contenido adulto es legal en mi país de residencia, y que acepto los
+          <a href="#" onclick="openTC(event)">Términos y Condiciones</a> y la
+          <a href="#" onclick="openTC(event)">Política de Privacidad</a>.
+        </label>
+      </div>
+
+      <div class="age-gate-buttons">
+        <button id="enterBtn" class="btn btn-primary btn-lg w-full" onclick="enterSite()" disabled>
+          ✓ &nbsp;Tengo 18 años — Ingresar
+        </button>
+        <button class="btn btn-secondary btn-lg w-full" onclick="exitSite()">
+          Salir del sitio
+        </button>
+      </div>
+
+      <p class="exit-link" onclick="exitSite()">
+        ← Volver a un sitio seguro
+      </p>
+    </div>
+  </div>
+
+  <!-- Terms & Conditions Modal -->
+  <div class="modal-backdrop" id="tcModal" onclick="closeTC(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Términos y Condiciones — ComicVault</h3>
+        <button class="modal-close" onclick="closeTCBtn()">✕</button>
+      </div>
+      <div class="modal-body">
+        <h4>1. Mayoría de Edad</h4>
+        Al ingresar a ComicVault, el usuario declara bajo juramento ser mayor de 18 años de edad o la mayoría de edad legal en su jurisdicción correspondiente. El acceso de menores está estrictamente prohibido.
+
+        <h4>2. Naturaleza del Contenido</h4>
+        ComicVault es una plataforma de distribución de cómics para adultos. El contenido incluye material gráfico explícito, temáticas LGBTQ+ (BL, GL, entre otras), romance adulto y otras orientaciones. Todo el contenido es ficción creada por artistas independientes.
+
+        <h4>3. Contenido Permitido</h4>
+        Se permite la subida de contenido adulto entre personajes mayores de edad ficticios. Queda <strong>estrictamente prohibido</strong> cualquier contenido que involucre menores, actos no consensuales presentados de forma positiva, o material ilegal según la legislación vigente.
+
+        <h4>4. Responsabilidad del Usuario</h4>
+        El usuario es responsable de verificar que el acceso a este tipo de contenido sea legal en su país de residencia. ComicVault no se hace responsable de infracciones legales cometidas por usuarios en sus respectivas jurisdicciones.
+
+        <h4>5. Propiedad Intelectual</h4>
+        Los creadores conservan los derechos sobre su obra. Al subir contenido a la plataforma, otorgan a ComicVault una licencia no exclusiva para distribuirlo dentro del servicio.
+
+        <h4>6. Privacidad</h4>
+        ComicVault no vende datos personales a terceros. Los datos de registro se usan únicamente para gestionar la cuenta del usuario. Para más información, consulta nuestra Política de Privacidad completa.
+
+        <h4>7. Modificaciones</h4>
+        ComicVault se reserva el derecho de modificar estos términos en cualquier momento. El uso continuado de la plataforma implica la aceptación de los términos vigentes.
+
+        <br><br>
+        <em style="color:var(--muted);font-size:0.75rem">Última actualización: Junio 2026</em>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // If already accepted, go straight to home
+    if (localStorage.getItem('cv_tc') === 'true') {
+      window.location.replace('home.html');
+    }
+
+    function toggleBtn() {
+      document.getElementById('enterBtn').disabled = !document.getElementById('ageCheck').checked;
+    }
+
+    function enterSite() {
+      localStorage.setItem('cv_tc', 'true');
+      window.location.replace('home.html');
+    }
+
+    function exitSite() {
+      window.location.replace('https://www.google.com');
+    }
+
+    function openTC(e) {
+      e.preventDefault();
+      document.getElementById('tcModal').classList.add('open');
+    }
+
+    function closeTC(e) {
+      if (e.target === document.getElementById('tcModal')) closeModal();
+    }
+
+    function closeModal() {
+      document.getElementById('tcModal').classList.remove('open');
+    }
+
+    function closeTCBtn() { closeModal(); }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

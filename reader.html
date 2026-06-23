@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComicVault — Lector</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: #000; }
+    .reader-page { padding: 0; background: #000; min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <!-- Toolbar -->
+  <div class="reader-toolbar">
+    <a href="home.html" style="color:var(--muted); font-size:0.85rem; flex-shrink:0;">← Inicio</a>
+    <div class="reader-title" id="readerTitle">Cargando…</div>
+    <div class="reader-nav">
+      <button class="reader-btn" id="btnPrev" onclick="changePage(-1)" disabled>‹ Anterior</button>
+      <span class="page-counter" id="pageCounter">— / —</span>
+      <button class="reader-btn" id="btnNext" onclick="changePage(1)">Siguiente ›</button>
+    </div>
+    <div style="display:flex; gap:0.5rem; flex-shrink:0; margin-left:0.5rem;">
+      <button class="reader-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+      <a href="#" id="downloadBtn" class="reader-btn" onclick="requireAuthToast(event)">⬇ Descargar</a>
+    </div>
+  </div>
+
+  <!-- Page image -->
+  <div class="reader-content">
+    <img id="comicPage" class="reader-image loading" src="" alt="Página del cómic" onclick="changePage(1)">
+    <div id="loadingIndicator" style="text-align:center; padding:3rem; color:var(--muted); font-size:0.875rem;">
+      ⏳ Cargando página…
+    </div>
+  </div>
+
+  <!-- Footer nav -->
+  <div class="reader-footer">
+    <button class="btn btn-secondary" id="footerPrev" onclick="changePage(-1)">‹ Página anterior</button>
+    <button class="btn btn-primary" id="footerNext" onclick="changePage(1)">Siguiente página ›</button>
+  </div>
+
+  <!-- Comments section -->
+  <div class="container" style="padding-bottom:4rem;">
+    <div class="divider" style="margin: 2rem 0;"></div>
+    <h3 style="font-size:1rem; margin-bottom:1.25rem;">💬 Comentarios</h3>
+
+    <!-- Add comment -->
+    <div style="display:flex; gap:0.75rem; margin-bottom:1.5rem;" id="commentForm">
+      <div style="width:36px; height:36px; border-radius:50%; background:var(--purple); display:flex; align-items:center; justify-content:center; font-size:0.85rem; flex-shrink:0;" id="commentAvatar">?</div>
+      <div style="flex:1;">
+        <textarea class="form-input" id="commentText" rows="2" placeholder="Escribe un comentario…"></textarea>
+        <button class="btn btn-purple" style="margin-top:0.5rem; font-size:0.8rem;" onclick="addComment()">Publicar</button>
+      </div>
+    </div>
+
+    <!-- Comment list -->
+    <div id="commentList"></div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    checkAgeGate();
+    renderNavbar();
+
+    const comicId   = parseInt(getParam('id')) || 1;
+    const comic     = MOCK_COMICS.find(c => c.id === comicId) || MOCK_COMICS[0];
+    let currentPage = parseInt(getParam('page')) || 1;
+    const totalPages = 8; // demo: 8 pages per comic
+
+    // Page image seeds per comic (consistent, varied)
+    const pageSeeds = Array.from({length: totalPages}, (_, i) =>
+      `page_${comicId}_${i+1}`
+    );
+
+    document.title = `${comic.title} — ComicVault`;
+    document.getElementById('readerTitle').textContent = comic.title;
+
+    function renderPage() {
+      const seed = pageSeeds[currentPage - 1];
+      const img  = document.getElementById('comicPage');
+      const loader = document.getElementById('loadingIndicator');
+
+      img.classList.add('loading');
+      img.classList.remove('loaded');
+      loader.style.display = 'block';
+
+      // Use landscape picsum as "comic pages" (we rotate in CSS for portrait feel)
+      img.src = `https://picsum.photos/seed/${seed}/800/1120`;
+
+      img.onload = () => {
+        img.classList.remove('loading');
+        img.classList.add('loaded');
+        loader.style.display = 'none';
+      };
+      img.onerror = () => {
+        loader.textContent = '⚠️ Error al cargar la imagen';
+      };
+
+      // Update URL param without reload
+      const url = new URL(window.location);
+      url.searchParams.set('page', currentPage);
+      url.searchParams.set('id', comicId);
+      window.history.replaceState({}, '', url);
+
+      // Update buttons and counter
+      document.getElementById('pageCounter').textContent  = `${currentPage} / ${totalPages}`;
+      document.getElementById('btnPrev').disabled   = currentPage <= 1;
+      document.getElementById('footerPrev').disabled = currentPage <= 1;
+
+      const isLast = currentPage >= totalPages;
+      document.getElementById('btnNext').textContent    = isLast ? 'Fin ✓' : 'Siguiente ›';
+      document.getElementById('footerNext').textContent = isLast ? '🏁 Fin del cómic' : 'Siguiente página ›';
+      document.getElementById('btnNext').disabled    = isLast;
+      document.getElementById('footerNext').disabled = isLast;
+
+      // Scroll to top on page change
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changePage(delta) {
+      const next = currentPage + delta;
+      if (next < 1 || next > totalPages) return;
+      currentPage = next;
+      renderPage();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    function requireAuthToast(e) {
+      e.preventDefault();
+      if (!isLoggedIn()) {
+        showToast('Inicia sesión para descargar', 'error');
+        return;
+      }
+      showToast('Descargando página…', 'success');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') changePage(1);
+      if (e.key === 'ArrowLeft') changePage(-1);
+    });
+
+    // Comments
+    const MOCK_COMMENTS = [
+      { user: 'artlover99', avatar: 'AL', text: '¡Este cómic es increíble! El arte es hermoso y la historia me tiene enganchada.', time: 'hace 2h', likes: 24 },
+      { user: 'nightreader', avatar: 'NR', text: 'Esperando el próximo capítulo con ansias 💜', time: 'hace 5h', likes: 18 },
+      { user: 'comicfan_cl', avatar: 'CF', text: 'El artista tiene un talento impresionante para los colores.', time: 'hace 1d', likes: 31 },
+    ];
+
+    function renderComments(list) {
+      const el = document.getElementById('commentList');
+      el.innerHTML = list.map(c => `
+        <div style="display:flex; gap:0.75rem; margin-bottom:1.25rem;">
+          <div style="width:36px; height:36px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:var(--purple-light); flex-shrink:0;">${c.avatar}</div>
+          <div style="flex:1;">
+            <div style="display:flex; gap:0.75rem; align-items:baseline; margin-bottom:0.25rem;">
+              <strong style="font-size:0.85rem;">@${c.user}</strong>
+              <span style="font-size:0.72rem; color:var(--muted);">${c.time}</span>
+            </div>
+            <p style="font-size:0.875rem; color:var(--muted);">${c.text}</p>
+            <button onclick="this.innerHTML='♥ ' + (parseInt(this.dataset.likes)+1); this.dataset.likes=parseInt(this.dataset.likes)+1;" data-likes="${c.likes}" style="margin-top:0.4rem; background:none; border:none; color:var(--muted); font-size:0.75rem; cursor:pointer;">♡ ${c.likes}</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function addComment() {
+      const text = document.getElementById('commentText').value.trim();
+      if (!text) { showToast('Escribe algo primero', 'error'); return; }
+      if (!isLoggedIn()) { showToast('Inicia sesión para comentar', 'error'); return; }
+      const user = getUser();
+      MOCK_COMMENTS.unshift({
+        user: user.username,
+        avatar: user.username.substring(0,2).toUpperCase(),
+        text,
+        time: 'ahora',
+        likes: 0
+      });
+      renderComments(MOCK_COMMENTS);
+      document.getElementById('commentText').value = '';
+      showToast('Comentario publicado', 'success');
+    }
+
+    // Set comment avatar from user
+    const u = getUser();
+    if (u) document.getElementById('commentAvatar').textContent = u.username.substring(0,2).toUpperCase();
+
+    renderPage();
+    renderComments(MOCK_COMMENTS);
+  </script>
+</body>
+</html>

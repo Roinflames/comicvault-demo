@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComicVault — Subir Cómic</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="container upload-page">
+    <div class="page-header">
+      <h1>Subir Cómic</h1>
+      <p>Comparte tu obra con la comunidad. Todos los personajes deben ser mayores de 18 años.</p>
+    </div>
+
+    <!-- Steps indicator -->
+    <div class="steps">
+      <div class="step active"><span class="step-num">1</span> Información</div>
+      <span class="step-sep">›</span>
+      <div class="step" id="step2"><span class="step-num">2</span> Páginas</div>
+      <span class="step-sep">›</span>
+      <div class="step" id="step3"><span class="step-num">3</span> Publicar</div>
+    </div>
+
+    <div class="upload-grid">
+      <!-- LEFT: Form -->
+      <div>
+        <!-- Step 1: Info -->
+        <div id="formStep1">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem;">
+            <h3 style="font-size:1rem; margin-bottom:1.25rem;">Información del cómic</h3>
+
+            <div class="form-group">
+              <label class="form-label">Título *</label>
+              <input class="form-input" type="text" id="comicTitle" placeholder="Nombre de tu cómic" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Descripción *</label>
+              <textarea class="form-input" id="comicDesc" placeholder="Cuéntanos de qué trata tu historia…" rows="4"></textarea>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+              <div class="form-group">
+                <label class="form-label">Categoría *</label>
+                <select class="form-input" id="comicCat">
+                  <option value="">Seleccionar…</option>
+                  <option value="BL">BL (Boys Love)</option>
+                  <option value="GL">GL (Girls Love)</option>
+                  <option value="LGBTQ+">LGBTQ+</option>
+                  <option value="Romance">Romance</option>
+                  <option value="Fantasía">Fantasía</option>
+                  <option value="Drama">Drama</option>
+                  <option value="Acción">Acción</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Idioma</label>
+                <select class="form-input" id="comicLang">
+                  <option value="es">Español</option>
+                  <option value="en">Inglés</option>
+                  <option value="pt">Portugués</option>
+                  <option value="ja">Japonés</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Etiquetas <span style="color:var(--muted);font-size:0.78rem;">(separadas por coma)</span></label>
+              <input class="form-input" type="text" id="comicTags" placeholder="romance, drama, adulto, bl…">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Estado de la obra</label>
+              <div style="display:flex; gap:0.75rem; margin-top:0.4rem;">
+                <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.875rem; cursor:pointer;">
+                  <input type="radio" name="status" value="ongoing" checked style="accent-color:var(--purple);"> En curso
+                </label>
+                <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.875rem; cursor:pointer;">
+                  <input type="radio" name="status" value="completed" style="accent-color:var(--purple);"> Completa
+                </label>
+                <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.875rem; cursor:pointer;">
+                  <input type="radio" name="status" value="hiatus" style="accent-color:var(--purple);"> En pausa
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-purple btn-lg w-full" onclick="goStep(2)">Continuar → Subir páginas</button>
+        </div>
+
+        <!-- Step 2: Pages -->
+        <div id="formStep2" style="display:none;">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem;">
+            <h3 style="font-size:1rem; margin-bottom:1.25rem;">Páginas del cómic</h3>
+
+            <div
+              class="upload-dropzone"
+              id="pagesDropzone"
+              onclick="document.getElementById('pagesInput').click()"
+              ondragover="dragOver(event)"
+              ondragleave="dragLeave(event)"
+              ondrop="handleDrop(event)"
+            >
+              <div class="icon">📄</div>
+              <p><strong>Arrastra tus páginas aquí</strong></p>
+              <p>o haz click para seleccionar archivos</p>
+              <p style="margin-top:0.5rem; font-size:0.75rem;">JPG, PNG, WEBP · Máx. 10 MB por página</p>
+              <input type="file" id="pagesInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)">
+            </div>
+
+            <!-- Preview thumbnails -->
+            <div id="pagesPreviews" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(80px, 1fr)); gap:0.5rem; margin-top:1rem;"></div>
+
+            <div id="pagesCount" style="margin-top:0.75rem; font-size:0.8rem; color:var(--muted); display:none;">
+              <span id="pagesCountNum">0</span> página(s) seleccionada(s)
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.75rem;">
+            <button class="btn btn-secondary" style="flex:1;" onclick="goStep(1)">← Volver</button>
+            <button class="btn btn-purple" style="flex:2;" onclick="goStep(3)">Continuar → Publicar</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Publish -->
+        <div id="formStep3" style="display:none;">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem;">
+            <h3 style="font-size:1rem; margin-bottom:1.25rem;">Revisar y publicar</h3>
+
+            <div id="summaryBox" style="font-size:0.875rem; color:var(--muted); line-height:2;"></div>
+
+            <div class="divider"></div>
+
+            <!-- Mature warning -->
+            <div style="background:rgba(255,32,85,0.06); border:1px solid rgba(255,32,85,0.2); border-radius:8px; padding:1rem; font-size:0.8rem; margin-bottom:1.25rem;">
+              <strong style="color:var(--accent);">⚠️ Contenido adulto</strong><br>
+              Al publicar confirmo que todos los personajes son mayores de edad y que el contenido cumple con las <a href="#" style="color:var(--purple-light); text-decoration:underline;">Políticas de Contenido</a> de ComicVault.
+              <div style="margin-top:0.5rem;">
+                <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                  <input type="checkbox" id="confirmPublish" style="accent-color:var(--accent);"> Entiendo y acepto
+                </label>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:0.75rem;">
+              <button class="btn btn-secondary" style="flex:1;" onclick="goStep(2)">← Volver</button>
+              <button class="btn btn-primary" style="flex:2;" onclick="doPublish()">🚀 Publicar cómic</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Cover preview -->
+      <div>
+        <p class="form-label" style="margin-bottom:0.5rem;">Portada del cómic</p>
+        <div id="coverPlaceholder" class="cover-placeholder" onclick="document.getElementById('coverInput').click()">
+          <div class="icon">🖼️</div>
+          <span>Click para subir portada</span>
+          <span style="font-size:0.7rem;">JPG, PNG · Ratio 3:4</span>
+          <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="previewCover(this)">
+        </div>
+        <div id="coverPreview" class="cover-preview" style="display:none;">
+          <img id="coverImg" src="" alt="Portada">
+          <button onclick="removeCover()" style="position:absolute; top:0.5rem; right:0.5rem; background:rgba(0,0,0,0.6); border:none; color:#fff; border-radius:50%; width:26px; height:26px; cursor:pointer; font-size:0.8rem;">✕</button>
+        </div>
+
+        <div style="margin-top:1.5rem; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1rem; font-size:0.78rem; color:var(--muted); line-height:1.8;">
+          <strong style="color:var(--text); display:block; margin-bottom:0.4rem;">💡 Consejos</strong>
+          · La portada debe ser de alta calidad<br>
+          · Ratio recomendado: 3:4 (ej: 600×800px)<br>
+          · No incluir texto de spoilers<br>
+          · Mínimo 1 página para publicar<br>
+          · El cómic será revisado antes de aparecer
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar();
+
+    let pageFiles = [];
+
+    function goStep(n) {
+      if (n === 2) {
+        const title = document.getElementById('comicTitle').value.trim();
+        const cat   = document.getElementById('comicCat').value;
+        if (!title) { showToast('El título es obligatorio', 'error'); return; }
+        if (!cat)   { showToast('Selecciona una categoría', 'error'); return; }
+      }
+      if (n === 3) {
+        const title = document.getElementById('comicTitle').value.trim();
+        const cat   = document.getElementById('comicCat').value;
+        const tags  = document.getElementById('comicTags').value.trim();
+        const lang  = document.getElementById('comicLang').value;
+        document.getElementById('summaryBox').innerHTML = `
+          <strong style="color:var(--text)">Título:</strong> ${title}<br>
+          <strong style="color:var(--text)">Categoría:</strong> ${cat}<br>
+          <strong style="color:var(--text)">Idioma:</strong> ${lang}<br>
+          <strong style="color:var(--text)">Etiquetas:</strong> ${tags || '—'}<br>
+          <strong style="color:var(--text)">Páginas:</strong> ${pageFiles.length || '0'}<br>
+          <strong style="color:var(--text)">Estado:</strong> ${document.querySelector('input[name=status]:checked').value}
+        `;
+      }
+      [1,2,3].forEach(i => {
+        document.getElementById(`formStep${i}`).style.display = i === n ? 'block' : 'none';
+        const stepEl = document.getElementById(`step${i}`);
+        if (stepEl) stepEl.classList.toggle('active', i <= n);
+      });
+      document.querySelector('.step').classList.add('active');
+    }
+
+    function previewCover(input) {
+      if (!input.files[0]) return;
+      const url = URL.createObjectURL(input.files[0]);
+      document.getElementById('coverImg').src = url;
+      document.getElementById('coverPlaceholder').style.display = 'none';
+      document.getElementById('coverPreview').style.display = 'block';
+    }
+
+    function removeCover() {
+      document.getElementById('coverInput').value = '';
+      document.getElementById('coverPreview').style.display = 'none';
+      document.getElementById('coverPlaceholder').style.display = 'flex';
+    }
+
+    function handleFiles(files) {
+      pageFiles = Array.from(files);
+      const preview = document.getElementById('pagesPreviews');
+      preview.innerHTML = pageFiles.map((f, i) => `
+        <div style="position:relative; aspect-ratio:3/4; border-radius:6px; overflow:hidden; background:var(--surface); border:1px solid var(--border);">
+          <img src="${URL.createObjectURL(f)}" style="width:100%;height:100%;object-fit:cover;">
+          <span style="position:absolute;bottom:2px;right:4px;font-size:0.6rem;background:rgba(0,0,0,0.7);padding:1px 3px;border-radius:3px;">${i+1}</span>
+        </div>`).join('');
+      const countEl = document.getElementById('pagesCount');
+      document.getElementById('pagesCountNum').textContent = pageFiles.length;
+      countEl.style.display = pageFiles.length ? 'block' : 'none';
+    }
+
+    function dragOver(e) { e.preventDefault(); document.getElementById('pagesDropzone').classList.add('dragging'); }
+    function dragLeave()  { document.getElementById('pagesDropzone').classList.remove('dragging'); }
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('pagesDropzone').classList.remove('dragging');
+      handleFiles(e.dataTransfer.files);
+    }
+
+    function doPublish() {
+      if (!document.getElementById('confirmPublish').checked) {
+        showToast('Debes confirmar el contenido adulto', 'error');
+        return;
+      }
+      const btn = document.querySelector('#formStep3 .btn-primary');
+      btn.disabled = true;
+      btn.textContent = '⏳ Publicando…';
+      setTimeout(() => {
+        showToast('¡Cómic publicado exitosamente! 🎉', 'success');
+        setTimeout(() => window.location.replace('home.html'), 1500);
+      }, 1800);
+    }
+  </script>
+</body>
+</html>

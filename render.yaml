@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: comicvault-demo
+    plan: free
+    env: static
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+    routes:
+      - type: rewrite
+        source: /home
+        destination: /home.html
+      - type: rewrite
+        source: /login
+        destination: /login.html
+      - type: rewrite
+        source: /upload
+        destination: /upload.html
+      - type: rewrite
+        source: /reader
+        destination: /reader.html
